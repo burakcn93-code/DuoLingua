@@ -389,27 +389,34 @@ async function translate(){
 }
 function startRecognition(){
  if(!SpeechRecognition){
-  setStatus("Otomatik mikrofon bu tarayıcıda desteklenmiyor. Metin alanına dokunup iPhone klavyesindeki mikrofonu kullan.","error");
+  setStatus("iPhone Safari otomatik dinlemeyi desteklemiyor. Metin alanındaki klavye mikrofonunu kullan; sonra Çevir'e dokun.","error");
   $("sourceInput").focus();return;
  }
  stopRecognition();
  const recognition=new SpeechRecognition();state.recognition=recognition;
- recognition.lang=state.direction==="tr"?"tr-TR":"ru-RU";recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+ let finalTranscript="";
+ recognition.lang=state.direction==="tr"?"tr-TR":"ru-RU";
+ recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
  recognition.onstart=()=>{$("micButton").disabled=true;$("micLabel").textContent="Dinliyorum";setStatus("Konuşmanı dinliyorum…","busy")};
  recognition.onresult=event=>{
-  let final="";
-  for(let i=event.resultIndex;i<event.results.length;i++){
+  let interim="";
+  finalTranscript="";
+  for(let i=0;i<event.results.length;i++){
    const item=event.results[i];
-   if(item.isFinal)final+=item[0].transcript;
-   else $("sourceInput").value=item[0].transcript;
+   if(item.isFinal)finalTranscript+=item[0].transcript+" ";
+   else interim=item[0].transcript;
   }
-  if(final)$("sourceInput").value=final.trim();
+  $("sourceInput").value=(finalTranscript+" "+interim).trim();
  };
  recognition.onerror=event=>setStatus("Mikrofon hatası: "+(event.error||"tanınamadı")+". Klavye diktesini deneyebilirsin.","error");
  recognition.onend=()=>{
   state.recognition=null;$("micButton").disabled=false;$("micLabel").textContent="Konuş";
-  if($("sourceInput").value.trim()){
-   setStatus("Konuşma yazıya dönüştü. Çevir'e dokun.");
+  if(finalTranscript.trim()){
+   $("sourceInput").value=finalTranscript.trim();
+   setStatus("Konuşma algılandı · Otomatik çevriliyor…","busy");
+   translate();
+  }else if($("sourceInput").value.trim()){
+   setStatus("Metin hazır. Çevir'e dokun.");
   }else setStatus("Dinleme sona erdi.");
  };
  try{recognition.start()}catch(error){state.recognition=null;$("micButton").disabled=false;$("micLabel").textContent="Konuş";setStatus("Mikrofon başlatılamadı. Klavye diktesini kullan.","error")}

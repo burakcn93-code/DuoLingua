@@ -236,6 +236,14 @@ function targetLang(){return state.direction==="tr"?"ru-RU":"tr-TR"}
 function normalize(text){
  return text.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,!?;:]+$/g,"").trim().replace(/\s+/g," ");
 }
+function normalizePhraseMap(map){
+ const normalized={};
+ for(const [phrase,translation] of Object.entries(map))normalized[normalize(phrase)]=translation;
+ return normalized;
+}
+const phrasesTRtoRU=normalizePhraseMap(localTRtoRU);
+const phrasesRUtoTR=normalizePhraseMap(localRUtoTR);
+
 function setDirection(direction){
  state.direction=direction;
  const tr=direction==="tr";
@@ -354,7 +362,7 @@ async function translate(){
  state.busy=true;$("translateButton").disabled=true;$("translateButton").textContent="Çevriliyor…";
  $("translated").textContent="Çeviri hazırlanıyor…";setStatus("Çeviri hazırlanıyor…","busy");
  try{
-  const localMap=state.direction==="tr"?localTRtoRU:localRUtoTR;
+  const localMap=state.direction==="tr"?phrasesTRtoRU:phrasesRUtoTR;
   const local=localMap[normalize(source)];
   let translated;
   if(local){translated=local;setStatus("Hazır ifade sözlüğünden çevrildi.");}

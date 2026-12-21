@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DuoLingua">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>DuoLingua — Ücretsiz Test</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#090d18;color:#f4f6ff}
@@ -109,5 +111,6 @@ $('direction').onchange=()=>{stop();$('source').innerHTML='<span class="muted">K
 $('copy').onclick=async()=>{const text=latestTranslation;if(!text){status("Kopyalanacak çeviri yok.");return}try{await navigator.clipboard.writeText(text);status("Çeviri kopyalandı.")}catch{status("Kopyalama başarısız oldu.")}};
 $('speak').onclick=()=>{if(!latestTranslation){status("Seslendirilecek çeviri yok.");return}speakText(latestTranslation,targetLanguage())};
 $('clear').onclick=()=>{history.length=0;renderHistory()};
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 })();
 </script></body></html>

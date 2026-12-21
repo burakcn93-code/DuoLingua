@@ -9,108 +9,348 @@
 <meta name="apple-mobile-web-app-title" content="DuoLingua">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<title>DuoLingua — Ücretsiz Test</title>
+<title>DuoLingua — Türkçe ↔ Rusça</title>
 <style>
-:root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#090d18;color:#f4f6ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#24345f 0,transparent 55%),#090d18}
-main{max-width:760px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;letter-spacing:.4px;font-size:22px}.badge{font-size:12px;color:#a8b6da;border:1px solid #334166;padding:7px 10px;border-radius:30px}
-h1{font-size:clamp(30px,7vw,48px);line-height:1.05;margin:54px 0 12px;letter-spacing:-1.7px}.sub{color:#aab5d0;line-height:1.6;margin:0 0 26px}
-.panel{border:1px solid #263453;background:#10182aeb;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 16px 55px #0004}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-button,select,textarea{font:inherit;border-radius:14px;border:1px solid #344466;background:#17223a;color:#f4f6ff;padding:14px 15px}
-button{cursor:pointer;font-weight:650}button.primary{background:linear-gradient(135deg,#657df7,#8054e9);border:0}button:disabled{opacity:.5;cursor:not-allowed}
-select{min-width:0;width:100%}label{display:block;font-size:13px;color:#aab5d0;margin:0 0 8px}
-textarea{display:block;width:100%;min-height:100px;resize:vertical;line-height:1.5;margin-top:8px;background:#0b1221}
-.status{color:#aab5d0;font-size:13px;margin-top:12px;min-height:20px}
-.transcript{min-height:95px;background:#0b1221;border:1px solid #263453;border-radius:14px;padding:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.output{font-size:18px;min-height:95px}.muted{color:#8290af}.tiny{font-size:12px;color:#8794b1;line-height:1.55}
-.history{display:grid;gap:10px}.item{padding:12px;border-radius:12px;background:#0b1221;border:1px solid #263453}.item small{display:block;color:#8c9abb;margin-bottom:5px}
-footer{color:#8290af;font-size:12px;line-height:1.6;margin-top:28px}
-@media(min-width:600px){main{padding-top:38px}.panel{padding:24px}}
+:root{
+  color-scheme:dark;
+  --bg:#080d18;--panel:#111a2c;--panel2:#0c1424;--line:#263653;
+  --muted:#94a2c1;--text:#f4f6ff;--accent:#7588ff;--accent2:#9468ef;
+  --green:#62d6b1;--shadow:0 18px 55px #0005;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text)}
+body{background:radial-gradient(ellipse at 48% -28%,#304476 0,transparent 52%),linear-gradient(145deg,#080d18,#0b1120)}
+button,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{height:100vh;height:100dvh;max-width:1160px;margin:0 auto;padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom);display:flex;flex-direction:column;min-height:0;gap:13px}
+.topbar{height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(140deg,#7588ff,#925ee8);box-shadow:0 7px 22px #6479ff44;font-size:21px;font-weight:900}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:.2px}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:8px}
+.chip-button,.icon-button{border:1px solid var(--line);background:#111b2e;border-radius:12px;min-height:38px;padding:0 12px;font-size:12px;color:#d9e0f8;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.icon-button{width:40px;padding:0;font-size:17px}
+.chip-button[aria-pressed="true"]{border-color:#697ef2;background:#1c2a4b;color:#fff}
+.statusbar{min-height:25px;flex:0 0 25px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;padding:0 2px}
+.status-left{display:flex;align-items:center;gap:8px;min-width:0}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #62d6b11a;flex:0 0 auto}
+.status-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modebar{display:flex;align-items:center;justify-content:center;gap:10px;flex:0 0 54px}
+.lang-choice{height:48px;min-width:160px;flex:1;max-width:360px;border:1px solid var(--line);border-radius:15px;background:#101a2d;color:#9daac7;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:700;transition:.18s}
+.lang-choice .flag{font-size:19px}
+.lang-choice.active{border-color:#788bff;background:linear-gradient(135deg,#25365e,#272342);color:#fff;box-shadow:0 7px 24px #6b7df52a}
+.swap{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#101a2d;color:#c7d1ee;font-size:18px}
+.workspace{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.card{background:linear-gradient(160deg,#121d31f5,#0e1728f5);border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow);min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.card-head{height:54px;flex:0 0 54px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid #25334d}
+.card-title{font-size:12px;font-weight:800;letter-spacing:1px;color:#c1cce7}
+.lang-tag{font-size:11px;font-weight:800;color:#cbd5f3;background:#1b2942;border:1px solid #344765;padding:6px 9px;border-radius:8px}
+.card-body{padding:15px 17px;display:flex;flex-direction:column;flex:1;min-height:0}
+.source-area{width:100%;height:100%;min-height:0;resize:none;border:0;outline:0;background:transparent;color:var(--text);font-size:17px;line-height:1.55;padding:0}
+.source-area::placeholder{color:#687895}
+.card-foot{flex:0 0 auto;padding:12px 15px;border-top:1px solid #25334d;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.foot-left,.foot-right{display:flex;align-items:center;gap:8px}
+.action-button{min-height:39px;padding:0 13px;border:1px solid #344664;border-radius:11px;background:#17243b;color:#e0e7fa;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.action-button.primary{border:0;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 7px 20px #756bf344}
+.action-button:disabled{opacity:.45;cursor:not-allowed}
+.action-button.subtle{background:transparent;border-color:transparent;color:#9aa8c5;padding:0 7px}
+.result-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.result-text{flex:1;min-height:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#fff;font-size:clamp(18px,2.2vw,23px);line-height:1.48;padding:2px 1px}
+.result-placeholder{color:#697895;font-size:16px}
+.result-tools{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.result-tools .action-button{min-height:41px}
+.target-note{font-size:11px;color:#8291b0}
+.bottomline{flex:0 0 19px;font-size:10px;color:#71809e;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 5px}
+.overlay{position:fixed;inset:0;background:#030712c9;backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.overlay.open{display:flex}
+.dialog{width:min(560px,100%);max-height:min(78dvh,640px);display:flex;flex-direction:column;background:#111b2e;border:1px solid #344564;border-radius:20px;box-shadow:0 24px 80px #0009;overflow:hidden}
+.dialog-head{padding:17px 19px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.dialog-title{font-size:15px;font-weight:800}
+.dialog-body{padding:14px;overflow:auto;display:grid;gap:9px}
+.history-empty{color:var(--muted);font-size:13px;text-align:center;padding:30px 12px}
+.history-item{background:#0b1424;border:1px solid #293a58;border-radius:13px;padding:12px}
+.history-item small{display:block;color:#8190b0;font-size:10px;margin-bottom:7px}
+.history-source{font-size:13px;color:#e9edfb;line-height:1.4}
+.history-target{font-size:14px;color:#aebeff;line-height:1.4;margin-top:5px}
+.dialog-foot{padding:12px 14px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+@media(max-width:700px){
+ .app{padding-left:12px;padding-right:12px;gap:9px}
+ .topbar{height:46px;flex-basis:46px}
+ .logo{width:34px;height:34px;border-radius:11px}
+ .brand-name{font-size:17px}.brand-sub{font-size:10px}
+ .chip-button{padding:0 9px;min-height:35px;font-size:11px}
+ .icon-button{width:36px;min-height:35px}
+ .modebar{flex-basis:47px;gap:7px}
+ .lang-choice{height:43px;min-width:0;font-size:12px;gap:7px;border-radius:13px}
+ .lang-choice .flag{font-size:16px}
+ .swap{width:34px;height:34px;font-size:16px}
+ .statusbar{flex-basis:22px;min-height:22px;font-size:11px}
+ .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:9px}
+ .card{border-radius:17px}
+ .card-head{height:39px;flex-basis:39px;padding:0 13px}
+ .card-title{font-size:10px;letter-spacing:.9px}
+ .card-body{padding:10px 13px}
+ .source-area{font-size:15px}
+ .card-foot{padding:8px 10px}
+ .action-button{min-height:34px;padding:0 10px;font-size:11px;border-radius:10px}
+ .result-wrap{gap:6px}
+ .result-text{font-size:17px;line-height:1.4}
+ .result-tools .action-button{min-height:34px}
+ .bottomline{flex-basis:15px;font-size:9px}
+}
+@media(max-height:740px){
+ .app{gap:7px}
+ .topbar{height:42px;flex-basis:42px}
+ .modebar{flex-basis:42px}
+ .lang-choice{height:39px}
+ .card-head{height:36px;flex-basis:36px}
+ .card-body{padding-top:8px;padding-bottom:8px}
+ .card-foot{padding-top:6px;padding-bottom:6px}
+ .action-button,.result-tools .action-button{min-height:31px}
+ .statusbar{flex-basis:18px;min-height:18px}
+ .bottomline{display:none}
+}
+@media(min-width:701px) and (max-height:720px){
+ .app{gap:7px}.topbar{height:43px;flex-basis:43px}.modebar{flex-basis:43px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body><main>
-<div class="top"><div class="brand">◈ DuoLingua</div><div class="badge">Ücretsiz test sürümü · 0.1</div></div>
-<h1>İki dil.<br>Tek konuşma.</h1>
-<p class="sub">Türkçe ↔ Rusça konuşma denemeleri için ilk web sürümü. iPhone'da konuşmayı klavyedeki mikrofonla yazıya dökebilir, ardından ücretsiz test çevirisini alabilirsin.</p>
-<section class="panel">
-<div class="row">
-<div><label for="direction">Konuşma dili</label><select id="direction"><option value="tr">Türkçe konuş → Rusçaya çevir</option><option value="ru">По-русски → Türkçeye çevir</option></select></div>
-<div><label for="voice">Sesli okuma</label><select id="voice"><option value="on">Açık</option><option value="off">Kapalı</option></select></div>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">◈</div>
+      <div><div class="brand-name">DuoLingua</div><div class="brand-sub">İki dil · Tek konuşma</div></div>
+    </div>
+    <div class="top-actions">
+      <button class="chip-button" id="autoVoice" type="button" aria-pressed="true" title="Çeviri tamamlanınca otomatik seslendirmeyi dene">🔊 <span>Otomatik ses</span></button>
+      <button class="icon-button" id="historyOpen" type="button" aria-label="Konuşma geçmişi" title="Geçmiş">◷</button>
+    </div>
+  </header>
+
+  <div class="statusbar">
+    <div class="status-left"><span class="status-dot" id="statusDot"></span><span class="status-text" id="status" role="status" aria-live="polite">Hazır · Konuşma yönünü seç ve metnini gir.</span></div>
+    <span id="directionLabel">TR → RU</span>
+  </div>
+
+  <nav class="modebar" aria-label="Çeviri yönü">
+    <button class="lang-choice active" id="trMode" type="button" aria-pressed="true"><span class="flag">🇹🇷</span><span>Türkçe konuş</span></button>
+    <button class="swap" id="swap" type="button" aria-label="Dilleri değiştir" title="Dilleri değiştir">⇄</button>
+    <button class="lang-choice" id="ruMode" type="button" aria-pressed="false"><span class="flag">🇷🇺</span><span>По-русски</span></button>
+  </nav>
+
+  <main class="workspace">
+    <section class="card">
+      <div class="card-head"><span class="card-title">SENİN KONUŞMAN</span><span class="lang-tag" id="sourceTag">TR · TÜRKÇE</span></div>
+      <div class="card-body">
+        <textarea class="source-area" id="sourceInput" spellcheck="false" autocapitalize="sentences" placeholder="Konuş veya buraya yaz…&#10;&#10;iPhone'da klavyedeki mikrofonla dikte edebilirsin."></textarea>
+      </div>
+      <div class="card-foot">
+        <div class="foot-left">
+          <button class="action-button" id="micButton" type="button">🎙️ <span id="micLabel">Konuş</span></button>
+          <button class="action-button subtle" id="clearInput" type="button" title="Metni temizle">Temizle</button>
+        </div>
+        <div class="foot-right"><button class="action-button primary" id="translateButton" type="button">Çevir&nbsp; →</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span class="card-title">KARŞI TARAFA GİDECEK ÇEVİRİ</span><span class="lang-tag" id="targetTag">RU · РУССКИЙ</span></div>
+      <div class="card-body">
+        <div class="result-wrap">
+          <div class="result-text" id="translated"><span class="result-placeholder">Çeviri burada görünecek.</span></div>
+          <div class="result-tools">
+            <span class="target-note" id="targetNote">Çeviri hazır olduğunda seslendirebilirsin.</span>
+            <div class="foot-right">
+              <button class="action-button" id="copyButton" type="button" disabled>▢ Kopyala</button>
+              <button class="action-button primary" id="speakButton" type="button" disabled>▶ Seslendir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="bottomline">Ücretsiz test sürümü · Metin MyMemory servisine çevrilmek üzere gönderilir · Özel konuşmaları kullanmayın</div>
 </div>
-<div class="row" style="margin-top:16px"><button class="primary" id="listen">🎙️ Otomatik dinlemeyi dene</button><button id="stop" disabled>Durdur</button></div>
-<div class="status" id="status" aria-live="polite">Hazır. iPhone'da metin kutusundaki klavye mikrofonunu kullanabilirsin.</div>
-</section>
-<section class="panel">
-<label for="manualInput">Konuşma metni / iPhone diktesi</label>
-<textarea id="manualInput" placeholder="Buraya yaz veya iPhone klavyesindeki mikrofon simgesine dokunarak konuş…"></textarea>
-<div class="row" style="margin-top:12px"><button class="primary" id="translateManual">Metni çevir</button><button id="clearInput">Temizle</button></div>
-<p class="tiny">iPhone'daki Safari sürümlerinde otomatik SpeechRecognition desteği bulunmayabilir. Klavye diktesi, ücretsiz ilk test için alternatif giriş yöntemidir.</p>
-<label style="margin-top:20px">Algılanan / gönderilen konuşma</label><div class="transcript" id="source"><span class="muted">Konuşmanız burada görünecek…</span></div>
-<label style="margin-top:18px">Çeviri</label><div class="transcript output" id="translated"><span class="muted">Çeviri burada görünecek…</span></div>
-<div class="row" style="margin-top:14px"><button id="copy">Metni kopyala</button><button id="speak">Çeviriyi seslendir</button></div>
-</section>
-<section class="panel"><div class="row"><strong>Son konuşmalar</strong><button id="clear" style="flex:0 0 auto;padding:9px 12px;font-size:12px">Geçmişi temizle</button></div><div class="history" id="history" style="margin-top:12px"><div class="tiny">Henüz kayıt yok.</div></div></section>
-<footer>Gizlilik notu: Konuşma tanıma tarayıcı/işletim sistemi hizmeti kullanabilir. Çeviri metni MyMemory servisine gönderilir. Ücretsiz anonim kota yaklaşık 5.000 karakter/gündür; her istek en fazla 500 bayt kabul eder. Hassas veya özel konuşmalarla test yapmayın. Bu sürümde ayrı AirPods sol/sağ mikrofon ve ses kanalı yönlendirmesi henüz uygulanmamıştır. Çevrimdışı çalışması garanti edilmez.</footer>
-</main>
+
+<div class="overlay" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+  <div class="dialog">
+    <div class="dialog-head"><span class="dialog-title" id="historyTitle">Son konuşmalar</span><button class="icon-button" id="historyClose" type="button" aria-label="Kapat">×</button></div>
+    <div class="dialog-body" id="historyList"><div class="history-empty">Henüz konuşma kaydı yok.</div></div>
+    <div class="dialog-foot"><button class="action-button" id="clearHistory" type="button">Geçmişi temizle</button></div>
+  </div>
+</div>
+
 <script>
 (()=>{
+"use strict";
 const $=id=>document.getElementById(id);
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let recognition=null, finalText="", latestTranslation="";
-const history=[];
-function status(t){$('status').textContent=t}
-function clean(s){return (s||"").trim()}
-function targetLanguage(){return $('direction').value==="tr"?"ru-RU":"tr-TR"}
-async function translate(text){
- text=clean(text);
- if(!text){status("Önce konuşma metni gir.");return ""}
- const bytes=new TextEncoder().encode(text).length;
- if(bytes>500){status("Bu ücretsiz test servisi bir istekte en fazla 500 bayt kabul ediyor. Lütfen cümleyi kısaltıp parça parça çevir.");return ""}
- const from=$('direction').value, lang=from==="tr"?"tr|ru":"ru|tr";
- status("Ücretsiz test çevirisi hazırlanıyor…");
- try{
-  const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+lang;
-  const res=await fetch(url); if(!res.ok) throw new Error("Çeviri servisine erişilemedi");
-  const data=await res.json(); const out=data?.responseData?.translatedText;
-  if(!out) throw new Error("Çeviri alınamadı");
-  latestTranslation=out; $('translated').textContent=out; status("Çeviri tamamlandı.");
-  history.unshift({source:text,target:out,at:new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})});
-  renderHistory(); if(out&&$('voice').value==="on")speakText(out,targetLanguage()); return out;
- }catch(e){status("Çeviri hatası: "+e.message);return ""}
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const state={direction:"tr",autoVoice:true,recognition:null,latestTranslation:"",history:[],busy:false};
+
+function setStatus(message,kind="ready"){
+  $("status").textContent=message;
+  $("statusDot").style.background=kind==="error"?"#ff7b86":kind==="busy"?"#f1bd67":"#62d6b1";
+}
+function sourceLang(){return state.direction==="tr"?"tr-TR":"ru-RU"}
+function targetLang(){return state.direction==="tr"?"ru-RU":"tr-TR"}
+function setDirection(direction){
+  state.direction=direction;
+  const tr=direction==="tr";
+  $("trMode").classList.toggle("active",tr);
+  $("ruMode").classList.toggle("active",!tr);
+  $("trMode").setAttribute("aria-pressed",String(tr));
+  $("ruMode").setAttribute("aria-pressed",String(!tr));
+  $("directionLabel").textContent=tr?"TR → RU":"RU → TR";
+  $("sourceTag").textContent=tr?"TR · TÜRKÇE":"RU · РУССКИЙ";
+  $("targetTag").textContent=tr?"RU · РУССКИЙ":"TR · TÜRKÇE";
+  $("sourceInput").placeholder=tr?"Konuş veya buraya yaz…\n\niPhone'da klavyedeki mikrofonla dikte edebilirsin.":"Говори или напиши здесь…\n\nНа iPhone можно использовать микрофон клавиатуры.";
+  stopRecognition();
+  state.latestTranslation="";
+  $("translated").innerHTML='<span class="result-placeholder">Çeviri burada görünecek.</span>';
+  $("copyButton").disabled=true;$("speakButton").disabled=true;
+  $("targetNote").textContent="Çeviri hazır olduğunda seslendirebilirsin.";
+  setStatus("Çeviri yönü değiştirildi.");
+}
+function toggleAutoVoice(){
+  state.autoVoice=!state.autoVoice;
+  $("autoVoice").setAttribute("aria-pressed",String(state.autoVoice));
+  $("autoVoice").innerHTML=state.autoVoice?"🔊 <span>Otomatik ses açık</span>":"🔇 <span>Otomatik ses kapalı</span>";
+  setStatus(state.autoVoice?"Otomatik seslendirme açık. iPhone ses izni isterse Seslendir'e dokun.":"Otomatik seslendirme kapalı.");
+}
+function stopRecognition(){
+  if(state.recognition){try{state.recognition.stop()}catch{}state.recognition=null;}
+  $("micButton").disabled=false;$("micLabel").textContent="Konuş";
+}
+function speakText(text,manual=false){
+  if(!text){setStatus("Önce bir çeviri oluştur.","error");return}
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+    setStatus("Bu tarayıcı sesli okumayı desteklemiyor.","error");return
+  }
+  const synth=window.speechSynthesis;
+  try{
+    synth.cancel();synth.resume();
+    const utterance=new SpeechSynthesisUtterance(text);
+    const lang=targetLang();
+    utterance.lang=lang;utterance.rate=0.92;utterance.pitch=1;utterance.volume=1;
+    const voices=synth.getVoices();
+    const voice=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));
+    if(voice)utterance.voice=voice;
+    utterance.onstart=()=>setStatus("Çeviri seslendiriliyor…","busy");
+    utterance.onend=()=>setStatus("Seslendirme tamamlandı.");
+    utterance.onerror=()=>setStatus("Ses başlatılamadı. Tekrar denemek için Seslendir'e dokun.","error");
+    synth.speak(utterance);
+    if(manual)$("targetNote").textContent="Ses oynatılıyor…";
+    else $("targetNote").textContent="Otomatik ses denendi · Ses gelmezse Seslendir'e dokun.";
+    // iOS Safari can require a direct tap for speech output; the visible button remains available.
+    window.setTimeout(()=>{if(synth.speaking)$("targetNote").textContent="Ses oynatılıyor…";},250);
+  }catch(error){setStatus("Seslendirme başlatılamadı. Seslendir düğmesine tekrar dokun.","error")}
 }
 function renderHistory(){
- $('history').innerHTML="";
- if(!history.length){$('history').innerHTML='<div class="tiny">Henüz kayıt yok.</div>';return}
- history.slice(0,8).forEach(x=>{const d=document.createElement("div");d.className="item";const sm=document.createElement("small");sm.textContent=x.at;const a=document.createElement("div");a.textContent=x.source;const b=document.createElement("div");b.style.color="#aebdff";b.style.marginTop="6px";b.textContent=x.target;d.append(sm,a,b);$('history').append(d)});
+  const list=$("historyList");list.replaceChildren();
+  if(!state.history.length){const empty=document.createElement("div");empty.className="history-empty";empty.textContent="Henüz konuşma kaydı yok.";list.append(empty);return}
+  state.history.slice(0,20).forEach(item=>{
+    const card=document.createElement("div");card.className="history-item";
+    const time=document.createElement("small");time.textContent=item.time;
+    const source=document.createElement("div");source.className="history-source";source.textContent=item.source;
+    const target=document.createElement("div");target.className="history-target";target.textContent=item.target;
+    card.append(time,source,target);list.append(card);
+  });
 }
-function stop(){if(recognition){try{recognition.stop()}catch{}}}
-function start(){
- if(!SR){status("Bu tarayıcı otomatik konuşma tanımayı desteklemiyor. Aşağıdaki metin kutusuna dokun ve iPhone klavyesindeki mikrofonla konuş; sonra Metni çevir'e bas.");$('manualInput').focus();return}
- finalText=""; $('source').textContent=""; $('translated').innerHTML='<span class="muted">Konuşmanız tamamlanınca çeviri burada görünecek…</span>';
- recognition=new SR(); recognition.lang=$('direction').value==="tr"?"tr-TR":"ru-RU"; recognition.continuous=true; recognition.interimResults=true;
- recognition.onstart=()=>{status("Dinliyorum…");$('listen').disabled=true;$('stop').disabled=false};
- recognition.onresult=async e=>{
-  let interim="";
-  for(let i=e.resultIndex;i<e.results.length;i++){const part=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=" "+part;else interim+=part}
-  $('source').textContent=(clean(finalText)+" "+clean(interim)).trim();
-  if(e.results[e.results.length-1].isFinal && clean(finalText)){const text=clean(finalText);finalText="";$('manualInput').value=text;await translate(text)}
- };
- recognition.onerror=e=>status("Konuşma tanıma: "+(e.error||"hata"));
- recognition.onend=()=>{$('listen').disabled=false;$('stop').disabled=true;if($('status').textContent==="Dinliyorum…")status("Dinleme durdu.")};
- try{recognition.start()}catch(e){status("Mikrofon başlatılamadı: "+e.message)}
+function saveHistory(source,target){
+  state.history.unshift({source,target,time:new Date().toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});
+  state.history=state.history.slice(0,30);
+  try{localStorage.setItem("duolინგуа-history",JSON.stringify(state.history))}catch{}
 }
-function speakText(text,lang){
- if(!("speechSynthesis" in window)){status("Bu tarayıcı seslendirmeyi desteklemiyor.");return}
- window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;window.speechSynthesis.speak(u)
+function loadHistory(){
+  try{
+    const raw=localStorage.getItem("duolინგуа-history");
+    if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))state.history=parsed.slice(0,30)}
+  }catch{state.history=[]}
 }
-$('listen').onclick=start;$('stop').onclick=stop;
-$('translateManual').onclick=async()=>{const text=clean($('manualInput').value);$('source').textContent=text||"—";await translate(text)};
-$('clearInput').onclick=()=>{$('manualInput').value="";$('source').innerHTML='<span class="muted">Konuşmanız burada görünecek…</span>';status("Metin kutusu temizlendi.")};
-$('direction').onchange=()=>{stop();$('source').innerHTML='<span class="muted">Konuşmanız burada görünecek…</span>';$('translated').innerHTML='<span class="muted">Çeviri burada görünecek…</span>';latestTranslation="";status("Dil yönü değiştirildi.")};
-$('copy').onclick=async()=>{const text=latestTranslation;if(!text){status("Kopyalanacak çeviri yok.");return}try{await navigator.clipboard.writeText(text);status("Çeviri kopyalandı.")}catch{status("Kopyalama başarısız oldu.")}};
-$('speak').onclick=()=>{if(!latestTranslation){status("Seslendirilecek çeviri yok.");return}speakText(latestTranslation,targetLanguage())};
-$('clear').onclick=()=>{history.length=0;renderHistory()};
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+async function translate(){
+  if(state.busy)return;
+  const source=$("sourceInput").value.trim();
+  if(!source){setStatus("Önce konuş veya metin alanına bir cümle yaz.","error");$("sourceInput").focus();return}
+  const bytes=new TextEncoder().encode(source).length;
+  if(bytes>500){setStatus("Ücretsiz deneme servisi tek istekte 500 bayta kadar kabul ediyor. Metni kısaltıp parça parça çevir.","error");return}
+  state.busy=true;$("translateButton").disabled=true;$("translateButton").textContent="Çevriliyor…";
+  setStatus("Çeviri hazırlanıyor…","busy");
+  $("translated").textContent="Çeviri bekleniyor…";
+  try{
+    const pair=state.direction==="tr"?"tr|ru":"ru|tr";
+    const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(source)+"&langpair="+pair;
+    const response=await fetch(url);
+    if(!response.ok)throw new Error("Çeviri servisine erişilemedi.");
+    const data=await response.json();
+    const translated=data?.responseData?.translatedText;
+    if(!translated)throw new Error("Servis boş yanıt verdi.");
+    state.latestTranslation=translated;
+    $("translated").textContent=translated;
+    $("copyButton").disabled=false;$("speakButton").disabled=false;
+    $("targetNote").textContent=state.autoVoice?"Otomatik ses deneniyor…":"Seslendirmek için Seslendir'e dokun.";
+    saveHistory(source,translated);
+    setStatus("Çeviri tamamlandı.");
+    if(state.autoVoice)speakText(translated,false);
+  }catch(error){
+    $("translated").innerHTML='<span class="result-placeholder">Çeviri alınamadı. Bağlantını kontrol edip yeniden dene.</span>';
+    setStatus(error.message||"Bir hata oluştu.","error");
+  }finally{
+    state.busy=false;$("translateButton").disabled=false;$("translateButton").textContent="Çevir  →";
+  }
+}
+function startRecognition(){
+  if(!SpeechRecognition){
+    setStatus("Bu tarayıcı otomatik mikrofon tanımayı desteklemiyor. Metin alanına dokunup klavyedeki mikrofonu kullan.","error");
+    $("sourceInput").focus();return;
+  }
+  stopRecognition();
+  const recognition=new SpeechRecognition();
+  state.recognition=recognition;
+  recognition.lang=sourceLang();recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
+  recognition.onstart=()=>{$("micButton").disabled=true;$("micLabel").textContent="Dinliyorum";setStatus("Seni dinliyorum…","busy")};
+  recognition.onresult=event=>{
+    let transcript="";
+    for(let i=event.resultIndex;i<event.results.length;i++)transcript+=event.results[i][0].transcript;
+    if(transcript)$("sourceInput").value=transcript;
+  };
+  recognition.onerror=event=>{setStatus("Mikrofon: "+(event.error||"tanıma hatası")+". Klavye diktesini deneyebilirsin.","error")};
+  recognition.onend=()=>{
+    state.recognition=null;$("micButton").disabled=false;$("micLabel").textContent="Konuş";
+    if($("sourceInput").value.trim())setStatus("Konuşma metne dönüştürüldü. Çevir'e dokun.");
+    else setStatus("Dinleme sona erdi.");
+  };
+  try{recognition.start()}catch(error){state.recognition=null;$("micButton").disabled=false;$("micLabel").textContent="Konuş";setStatus("Mikrofon başlatılamadı. Klavye diktesini kullan.","error")}
+}
+async function copyTranslation(){
+  if(!state.latestTranslation)return;
+  try{await navigator.clipboard.writeText(state.latestTranslation);setStatus("Çeviri panoya kopyalandı.")}
+  catch{setStatus("Kopyalama izni yok. Metne uzun basarak kopyalayabilirsin.","error")}
+}
+function openHistory(){$("historyModal").classList.add("open");renderHistory()}
+function closeHistory(){$("historyModal").classList.remove("open")}
+
+$("trMode").addEventListener("click",()=>setDirection("tr"));
+$("ruMode").addEventListener("click",()=>setDirection("ru"));
+$("swap").addEventListener("click",()=>setDirection(state.direction==="tr"?"ru":"tr"));
+$("autoVoice").addEventListener("click",toggleAutoVoice);
+$("micButton").addEventListener("click",startRecognition);
+$("translateButton").addEventListener("click",translate);
+$("clearInput").addEventListener("click",()=>{$("sourceInput").value="";$("sourceInput").focus();setStatus("Konuşma metni temizlendi.")});
+$("speakButton").addEventListener("click",()=>speakText(state.latestTranslation,true));
+$("copyButton").addEventListener("click",copyTranslation);
+$("historyOpen").addEventListener("click",openHistory);
+$("historyClose").addEventListener("click",closeHistory);
+$("historyModal").addEventListener("click",event=>{if(event.target===$("historyModal"))closeHistory()});
+$("clearHistory").addEventListener("click",()=>{state.history=[];try{localStorage.removeItem("duolინგуа-history")}catch{}renderHistory();setStatus("Konuşma geçmişi temizlendi.")});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeHistory();if((event.metaKey||event.ctrlKey)&&event.key==="Enter")translate()});
+loadHistory();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
-</script></body></html>
+</script>
+</body>
+</html>

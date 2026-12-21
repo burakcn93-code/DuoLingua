@@ -32,6 +32,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid #b6c5ff;outline-of
 .top-button{min-height:42px;padding:0 11px;border:1px solid #3a5273;border-radius:13px;background:#12243a;color:#edf2ff;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:800}
 .top-button.active{border-color:#59cbb4;background:#153b3b}
 .top-button.icon{width:42px;padding:0;font-size:17px}
+#settingsOpen{min-width:84px}
 .statusbar{height:21px;flex:0 0 21px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;color:var(--muted);font-size:11px}
 .status-left{display:flex;align-items:center;gap:8px;min-width:0}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #42d1b120;flex:0 0 auto}
@@ -101,6 +102,10 @@ button:focus-visible,textarea:focus-visible{outline:2px solid #b6c5ff;outline-of
  .brand-name{font-size:17px}.brand-sub{font-size:9px}
  .top-button{min-height:42px;padding:0 9px;font-size:10px}
  .top-button.icon{width:42px}
+ #autoVoice{width:42px;padding:0;font-size:16px}
+ #autoVoice span{display:none}
+ #settingsOpen{min-width:76px;padding:0 9px}
+ #historyOpen{display:none}
  .statusbar{height:18px;flex-basis:18px;font-size:10px}
  .direction{height:44px;flex-basis:44px;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:6px}
  .lang-button{height:42px;font-size:12px;gap:6px}
@@ -143,7 +148,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid #b6c5ff;outline-of
   <div class="brand"><div class="logo">◈</div><div><div class="brand-name">DuoLingua</div><div class="brand-sub" id="brandSub">İki dil · Tek konuşma</div></div></div>
   <div class="top-actions">
    <button class="top-button active" id="autoVoice" type="button" aria-pressed="true">🔊 <span id="autoVoiceText">Otomatik ses açık</span></button>
-   <button class="top-button icon" id="settingsOpen" type="button" aria-label="Görünüm ayarları" title="Görünüm">⚙</button>
+   <button class="top-button" id="settingsOpen" type="button" aria-label="Görünüm ayarları" title="Görünüm">⚙ <span id="settingsOpenText">Görünüm</span></button>
    <button class="top-button icon" id="historyOpen" type="button" aria-label="Konuşma geçmişi" title="Geçmiş">◷</button>
   </div>
  </header>
@@ -234,7 +239,7 @@ const UI={
   targetNoteAuto:"Otomatik ses deneniyor · iPhone engellerse Dinlet'e dokun.",targetNoteManual:"Seslendirmek için Dinlet'e dokun.",
   targetNotePlaying:"Ses oynatılıyor…",targetNoteDone:"Seslendirildi.",targetNoteNoVoice:"Bu dil için telefonda uygun ses bulunamadı.",
   privacy:"Ücretsiz deneme · Metin çeviri hizmetine gönderilir · Özel konuşmalar kullanmayın",
-  settings:"Görünüm ve kullanım",modeHeading:"KULLANIM BİÇİMİ",singleMode:"Tek kişi",singleDesc:"Normal ekran düzeni.",faceMode:"Karşılıklı masa",faceDesc:"Üst bölüm karşıya, alt bölüm sana bakar.",
+  settings:"Görünüm ve kullanım",settingsOpen:"Görünüm",modeHeading:"KULLANIM BİÇİMİ",singleMode:"Tek kişi",singleDesc:"Normal ekran düzeni.",faceMode:"Karşılıklı masa",faceDesc:"Üst bölüm karşıya, alt bölüm sana bakar.",
   modeHelp:"Karşılıklı masa modunda üstteki çeviri alanı 180° döner. Telefon masadayken karşıdaki kişi yazıyı kendine dönük okur; alt bölüm sana dönük kalır.",
   autoSetting:"Otomatik seslendirme",autoSettingDesc:"Çeviri tamamlanınca sesi otomatik başlatmayı dene.",on:"Açık",off:"Kapalı",history:"Konuşma geçmişi",historyOpen:"Konuşma geçmişini aç",historyEmpty:"Henüz konuşma kaydı yok.",historyClear:"Geçmişi temizle",close:"Kapat",
   askText:"Önce konuş veya metin alanına yaz.",tooLong:"Ücretsiz servis tek istekte en fazla 500 bayt kabul ediyor. Metni kısaltıp parça parça çevir.",
@@ -260,7 +265,7 @@ const UI={
   targetNoteAuto:"Пробуем включить звук автоматически · Если не получится, нажмите «Слушать».",targetNoteManual:"Нажмите «Слушать», чтобы озвучить перевод.",
   targetNotePlaying:"Воспроизведение…",targetNoteDone:"Озвучивание завершено.",targetNoteNoVoice:"На телефоне не найден подходящий голос для этого языка.",
   privacy:"Бесплатная версия · Текст отправляется в сервис перевода · Не используйте личные разговоры",
-  settings:"Экран и настройки",modeHeading:"РЕЖИМ ИСПОЛЬЗОВАНИЯ",singleMode:"Обычный режим",singleDesc:"Стандартное расположение экрана.",faceMode:"Напротив друг друга",faceDesc:"Верхняя часть обращена к собеседнику, нижняя — к вам.",
+  settings:"Экран и настройки",settingsOpen:"Экран",modeHeading:"РЕЖИМ ИСПОЛЬЗОВАНИЯ",singleMode:"Обычный режим",singleDesc:"Стандартное расположение экрана.",faceMode:"Напротив друг друга",faceDesc:"Верхняя часть обращена к собеседнику, нижняя — к вам.",
   modeHelp:"В режиме общения за столом верхняя панель с переводом поворачивается на 180°. Собеседник напротив видит текст прямо перед собой, нижняя панель остаётся обращённой к вам.",
   autoSetting:"Автоматическое озвучивание",autoSettingDesc:"Пробовать озвучивать перевод сразу после завершения.",on:"Вкл.",off:"Выкл.",history:"История разговоров",historyOpen:"Открыть историю разговоров",historyEmpty:"История пока пуста.",historyClear:"Очистить историю",close:"Закрыть",
   askText:"Сначала произнесите фразу или введите текст.",tooLong:"Бесплатный сервис принимает не более 500 байт за запрос. Сократите текст и переводите по частям.",
@@ -321,7 +326,7 @@ function applyLanguage(){
  $("copyText").textContent=t("copy");$("speakText").textContent=t("listen");
  $("resultPlaceholder").textContent=t("resultPlaceholder");
  $("targetNote").textContent=t("targetNote");
- $("settingsTitle").textContent=t("settings");$("modeHeading").textContent=t("modeHeading");
+ $("settingsTitle").textContent=t("settings");$("settingsOpenText").textContent=t("settingsOpen");$("modeHeading").textContent=t("modeHeading");
  $("singleModeTitle").textContent=t("singleMode");$("singleModeDesc").textContent=t("singleDesc");
  $("faceModeTitle").textContent=t("faceMode");$("faceModeDesc").textContent=t("faceDesc");
  $("modeHelp").textContent=t("modeHelp");

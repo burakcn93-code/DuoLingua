@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<title>DuoLingua — Ücretsiz Test</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#090d18;color:#f4f6ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#24345f 0,transparent 55%),#090d18}
+main{max-width:760px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;letter-spacing:.4px;font-size:22px}.badge{font-size:12px;color:#a8b6da;border:1px solid #334166;padding:7px 10px;border-radius:30px}
+h1{font-size:clamp(30px,7vw,48px);line-height:1.05;margin:54px 0 12px;letter-spacing:-1.7px}.sub{color:#aab5d0;line-height:1.6;margin:0 0 26px}
+.panel{border:1px solid #263453;background:#10182aeb;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 16px 55px #0004}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+button,select{font:inherit;border-radius:14px;border:1px solid #344466;background:#17223a;color:#f4f6ff;padding:14px 15px}
+button{cursor:pointer;font-weight:650}button.primary{background:linear-gradient(135deg,#657df7,#8054e9);border:0}button:disabled{opacity:.5;cursor:not-allowed}
+select{min-width:0}label{display:block;font-size:13px;color:#aab5d0;margin:0 0 8px}
+.status{color:#aab5d0;font-size:13px;margin-top:12px;min-height:20px}
+.transcript{min-height:95px;background:#0b1221;border:1px solid #263453;border-radius:14px;padding:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.output{font-size:18px;min-height:95px}.muted{color:#8290af}.tiny{font-size:12px;color:#8794b1;line-height:1.55}
+.history{display:grid;gap:10px}.item{padding:12px;border-radius:12px;background:#0b1221;border:1px solid #263453}.item small{display:block;color:#8c9abb;margin-bottom:5px}
+footer{color:#8290af;font-size:12px;line-height:1.6;margin-top:28px}
+@media(min-width:600px){main{padding-top:38px}.panel{padding:24px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">◈ DuoLingua</div><div class="badge">Ücretsiz test sürümü · 0.1</div></div>
+<h1>İki dil.<br>Tek konuşma.</h1>
+<p class="sub">Türkçe ↔ Rusça konuşma deneyimi. Bu ilk sürüm tarayıcı tabanlı konuşma tanıma ve ücretsiz metin çevirisiyle çalışır.</p>
+<section class="panel">
+<div class="row">
+<div><label for="direction">Konuşma dili</label><select id="direction"><option value="tr">Türkçe konuş → Rusçaya çevir</option><option value="ru">По-русски → Türkçeye çevir</option></select></div>
+<div><label for="voice">Sesli okuma</label><select id="voice"><option value="on">Açık</option><option value="off">Kapalı</option></select></div>
+</div>
+<div class="row" style="margin-top:16px"><button class="primary" id="listen">🎙️ Konuşmaya başla</button><button id="stop" disabled>Durdur</button></div>
+<div class="status" id="status" aria-live="polite">Hazır. Başlamak için konuşma dilini seç.</div>
+</section>
+<section class="panel">
+<label>Algılanan konuşma</label><div class="transcript" id="source"><span class="muted">Konuşmanız burada görünecek…</span></div>
+<label style="margin-top:18px">Çeviri</label><div class="transcript output" id="translated"><span class="muted">Çeviri burada görünecek…</span></div>
+<div class="row" style="margin-top:14px"><button id="copy">Metni kopyala</button><button id="speak">Çeviriyi seslendir</button></div>
+</section>
+<section class="panel"><div class="row"><strong>Son konuşmalar</strong><button id="clear" style="flex:0 0 auto;padding:9px 12px;font-size:12px">Geçmişi temizle</button></div><div class="history" id="history" style="margin-top:12px"><div class="tiny">Henüz kayıt yok.</div></div></section>
+<footer>Gizlilik notu: Konuşma tanıma tarayıcı/işletim sistemi hizmeti kullanabilir. Çeviri metni MyMemory servisine gönderilir. Hassas veya özel konuşmalarla test yapmayın. Bu sürümde ayrı AirPods sol/sağ mikrofon ve ses kanalı yönlendirmesi henüz uygulanmamıştır. Çevrimdışı çalışması garanti edilmez.</footer>
+</main>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null, finalText="", latestTranslation="";
+const history=[];
+function status(t){$('status').textContent=t}
+function clean(s){return (s||"").trim()}
+async function translate(text){
+ const from=$('direction').value, lang=from==="tr"?"tr|ru":"ru|tr";
+ status("Çeviri hazırlanıyor…");
+ try{
+  const url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+lang;
+  const res=await fetch(url); if(!res.ok) throw new Error("Çeviri servisine erişilemedi");
+  const data=await res.json(); const out=data?.responseData?.translatedText;
+  if(!out) throw new Error("Çeviri alınamadı");
+  latestTranslation=out; $('translated').textContent=out; status("Çeviri tamamlandı.");
+  history.unshift({source:text,target:out,at:new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})});
+  renderHistory(); return out;
+ }catch(e){status("Çeviri hatası: "+e.message);return ""}
+}
+function renderHistory(){
+ $('history').innerHTML="";
+ if(!history.length){$('history').innerHTML='<div class="tiny">Henüz kayıt yok.</div>';return}
+ history.slice(0,8).forEach(x=>{const d=document.createElement("div");d.className="item";const sm=document.createElement("small");sm.textContent=x.at;const a=document.createElement("div");a.textContent=x.source;const b=document.createElement("div");b.style.color="#aebdff";b.style.marginTop="6px";b.textContent=x.target;d.append(sm,a,b);$('history').append(d)});
+}
+function stop(){if(recognition){try{recognition.stop()}catch{}}}
+function start(){
+ if(!SR){status("Bu tarayıcı konuşma tanımayı desteklemiyor. iPhone'da Safari yerine Chrome veya desteklenen bir tarayıcı deneyin; destek cihaz/sürüme göre değişir.");return}
+ if(!navigator.mediaDevices){status("Mikrofon erişimi için güvenli HTTPS bağlantısı gerekli.");return}
+ finalText=""; $('source').textContent=""; $('translated').innerHTML='<span class="muted">Konuşmanız tamamlanınca çeviri burada görünecek…</span>';
+ recognition=new SR(); recognition.lang=$('direction').value==="tr"?"tr-TR":"ru-RU"; recognition.continuous=true; recognition.interimResults=true;
+ recognition.onstart=()=>{status("Dinliyorum…");$('listen').disabled=true;$('stop').disabled=false};
+ recognition.onresult=async e=>{
+  let interim="";
+  for(let i=e.resultIndex;i<e.results.length;i++){const part=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=" "+part;else interim+=part}
+  $('source').textContent=(clean(finalText)+" "+clean(interim)).trim();
+  if(e.results[e.results.length-1].isFinal && clean(finalText)){const text=clean(finalText);finalText="";const out=await translate(text);if(out&&$('voice').value==="on")speakText(out,$('direction').value==="tr"?"ru-RU":"tr-TR")}
+ };
+ recognition.onerror=e=>status("Konuşma tanıma: "+(e.error||"hata"));
+ recognition.onend=()=>{$('listen').disabled=false;$('stop').disabled=true;if($('status').textContent==="Dinliyorum…")status("Dinleme durdu.")};
+ try{recognition.start()}catch(e){status("Mikrofon başlatılamadı: "+e.message)}
+}
+function speakText(text,lang){
+ if(!("speechSynthesis" in window)){status("Bu tarayıcı seslendirmeyi desteklemiyor.");return}
+ window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;window.speechSynthesis.speak(u)
+}
+$('listen').onclick=start;$('stop').onclick=stop;
+$('direction').onchange=()=>{stop();$('source').innerHTML='<span class="muted">Konuşmanız burada görünecek…</span>';$('translated').innerHTML='<span class="muted">Çeviri burada görünecek…</span>';status("Dil yönü değiştirildi.")};
+$('copy').onclick=async()=>{const text=latestTranslation;if(!text){status("Kopyalanacak çeviri yok.");return}try{await navigator.clipboard.writeText(text);status("Çeviri kopyalandı.")}catch{status("Kopyalama başarısız oldu.")}};
+$('speak').onclick=()=>{if(!latestTranslation){status("Seslendirilecek çeviri yok.");return}speakText(latestTranslation,$('direction').value==="tr"?"ru-RU":"tr-TR")};
+$('clear').onclick=()=>{history.length=0;renderHistory()};
+})();
+</script></body></html>

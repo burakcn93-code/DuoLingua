@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "DuoLingua — Türkçe Rusça Tercüman",
+  "short_name": "DuoLingua",
+  "description": "Türkçe ve Rusça konuşma çeviri test uygulaması.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d18",
+  "theme_color": "#090d18",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

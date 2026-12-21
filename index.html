@@ -264,11 +264,11 @@ function renderHistory(){
 function saveHistory(source,target){
   state.history.unshift({source,target,time:new Date().toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})});
   state.history=state.history.slice(0,30);
-  try{localStorage.setItem("duolინგуа-history",JSON.stringify(state.history))}catch{}
+  try{localStorage.setItem("duolingua-history",JSON.stringify(state.history))}catch{}
 }
 function loadHistory(){
   try{
-    const raw=localStorage.getItem("duolინგуа-history");
+    const raw=localStorage.getItem("duolingua-history");
     if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))state.history=parsed.slice(0,30)}
   }catch{state.history=[]}
 }
@@ -346,7 +346,7 @@ $("copyButton").addEventListener("click",copyTranslation);
 $("historyOpen").addEventListener("click",openHistory);
 $("historyClose").addEventListener("click",closeHistory);
 $("historyModal").addEventListener("click",event=>{if(event.target===$("historyModal"))closeHistory()});
-$("clearHistory").addEventListener("click",()=>{state.history=[];try{localStorage.removeItem("duolინგуа-history")}catch{}renderHistory();setStatus("Konuşma geçmişi temizlendi.")});
+$("clearHistory").addEventListener("click",()=>{state.history=[];try{localStorage.removeItem("duolingua-history")}catch{}renderHistory();setStatus("Konuşma geçmişi temizlendi.")});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeHistory();if((event.metaKey||event.ctrlKey)&&event.key==="Enter")translate()});
 loadHistory();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));

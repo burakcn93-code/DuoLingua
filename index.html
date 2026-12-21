@@ -226,29 +226,85 @@ function stopRecognition(){
   if(state.recognition){try{state.recognition.stop()}catch{}state.recognition=null;}
   $("micButton").disabled=false;$("micLabel").textContent="Konuş";
 }
-function speakText(text,manual=false){
+function primeSpeechFromTap(){
+  if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window))return;
+  try{
+    const synth=window.speechSynthesis;
+    synth.cancel();
+    // iPhone Safari may block speech started after an async network response.
+    // Queue a silent utterance during the user's tap to unlock the speech queue.
+    const unlock=new SpeechSynthesisUtterance("a");
+    unlock.lang=targetLang();unlock.volume=0;unlock.rate=10;
+    synth.speak(unlock);
+    state.speechPrimed=true;
+  }catch(error){state.speechPrimed=false}
+}
+function findLanguageVoice(voices,lang){
+  const prefix=lang.slice(0,2).toLowerCase();
+  return voices.find(v=>(v.lang||"").toLowerCase()===lang.toLowerCase())
+    ||voices.find(v=>(v.lang||"").toLowerCase().startsWith(prefix+"-"))
+    ||voices.find(v=>(v.lang||"").toLowerCase()===prefix);
+}
+function waitForLanguageVoice(lang,timeoutMs=3500){
+  const synth=window.speechSynthesis;
+  return new Promise(resolve=>{
+    let finished=false;
+    let poll=null;let timeout=null;
+    const finish=voice=>{
+      if(finished)return;finished=true;
+      if(poll)clearInterval(poll);if(timeout)clearTimeout(timeout);
+      if(synth.removeEventListener)synth.removeEventListener("voiceschanged",check);
+      resolve(voice||null);
+    };
+    const check=()=>{
+      let voices=[];
+      try{voices=synth.getVoices()}catch{}
+      const voice=findLanguageVoice(voices,lang);
+      if(voice)finish(voice);
+    };
+    check();
+    if(finished)return;
+    if(synth.addEventListener)synth.addEventListener("voiceschanged",check);
+    poll=setInterval(check,120);
+    timeout=setTimeout(()=>finish(null),timeoutMs);
+    try{synth.getVoices()}catch{}
+  });
+}
+async function speakText(text,manual=false){
   if(!text){setStatus("Önce bir çeviri oluştur.","error");return}
   if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
     setStatus("Bu tarayıcı sesli okumayı desteklemiyor.","error");return
   }
   const synth=window.speechSynthesis;
+  const lang=targetLang();
   try{
-    synth.cancel();synth.resume();
+    synth.resume();
+    const voice=await waitForLanguageVoice(lang);
+    if(!voice){
+      state.speechPrimed=false;
+      synth.cancel();
+      const language=lang==="ru-RU"?"Rusça":"Türkçe";
+      $("targetNote").textContent=language+" ses paketi iPhone'da bulunamadı.";
+      setStatus(language+" sesini iPhone'da indir: Ayarlar → Erişilebilirlik → Okunan/Seslendirilen İçerik → Sesler.","error");
+      return;
+    }
     const utterance=new SpeechSynthesisUtterance(text);
-    const lang=targetLang();
-    utterance.lang=lang;utterance.rate=0.92;utterance.pitch=1;utterance.volume=1;
-    const voices=synth.getVoices();
-    const voice=voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));
-    if(voice)utterance.voice=voice;
-    utterance.onstart=()=>setStatus("Çeviri seslendiriliyor…","busy");
-    utterance.onend=()=>setStatus("Seslendirme tamamlandı.");
-    utterance.onerror=()=>setStatus("Ses başlatılamadı. Tekrar denemek için Seslendir'e dokun.","error");
+    // Never let iOS silently fall back to the phone's English default voice.
+    utterance.voice=voice;utterance.lang=voice.lang||lang;
+    utterance.rate=0.9;utterance.pitch=1;utterance.volume=1;
+    utterance.onstart=()=>{setStatus("Çeviri "+(lang==="ru-RU"?"Rusça":"Türkçe")+" seslendiriliyor…","busy");$("targetNote").textContent="Ses oynatılıyor · "+voice.lang};
+    utterance.onend=()=>{setStatus("Seslendirme tamamlandı.");$("targetNote").textContent="Seslendirildi · "+voice.lang};
+    utterance.onerror=()=>{setStatus("Ses başlatılamadı. Seslendir düğmesine tekrar dokun.","error");$("targetNote").textContent="Ses oynatılamadı. Tekrar dene."};
+    // If a tap unlocked the queue, do not cancel that silent primer.
+    if(!state.speechPrimed)synth.cancel();
+    state.speechPrimed=false;
     synth.speak(utterance);
-    if(manual)$("targetNote").textContent="Ses oynatılıyor…";
-    else $("targetNote").textContent="Otomatik ses denendi · Ses gelmezse Seslendir'e dokun.";
-    // iOS Safari can require a direct tap for speech output; the visible button remains available.
-    window.setTimeout(()=>{if(synth.speaking)$("targetNote").textContent="Ses oynatılıyor…";},250);
-  }catch(error){setStatus("Seslendirme başlatılamadı. Seslendir düğmesine tekrar dokun.","error")}
+    if(manual)$("targetNote").textContent="Ses hazırlanıyor…";
+    else $("targetNote").textContent="Otomatik ses başlatılıyor…";
+  }catch(error){
+    state.speechPrimed=false;
+    setStatus("Seslendirme başlatılamadı. Seslendir düğmesine tekrar dokun.","error");
+  }
 }
 function renderHistory(){
   const list=$("historyList");list.replaceChildren();
@@ -289,6 +345,13 @@ async function translate(){
     const data=await response.json();
     const translated=data?.responseData?.translatedText;
     if(!translated)throw new Error("Servis boş yanıt verdi.");
+    // TR → RU must produce Cyrillic; reject an unexpected English fallback.
+    if(state.direction==="tr"&&!/[А-Яа-яЁё]/u.test(translated)){
+      throw new Error("Çeviri servisi Rusça yerine beklenmeyen bir dil döndürdü. İngilizce sonucu göstermedim; tekrar dene.");
+    }
+    if(data?.responseStatus&&Number(data.responseStatus)!==200){
+      throw new Error(data.responseDetails||"Çeviri servisi isteği tamamlayamadı.");
+    }
     state.latestTranslation=translated;
     $("translated").textContent=translated;
     $("copyButton").disabled=false;$("speakButton").disabled=false;
@@ -339,9 +402,9 @@ $("ruMode").addEventListener("click",()=>setDirection("ru"));
 $("swap").addEventListener("click",()=>setDirection(state.direction==="tr"?"ru":"tr"));
 $("autoVoice").addEventListener("click",toggleAutoVoice);
 $("micButton").addEventListener("click",startRecognition);
-$("translateButton").addEventListener("click",translate);
+$("translateButton").addEventListener("click",()=>{if(state.autoVoice)primeSpeechFromTap();translate()});
 $("clearInput").addEventListener("click",()=>{$("sourceInput").value="";$("sourceInput").focus();setStatus("Konuşma metni temizlendi.")});
-$("speakButton").addEventListener("click",()=>speakText(state.latestTranslation,true));
+$("speakButton").addEventListener("click",()=>{primeSpeechFromTap();speakText(state.latestTranslation,true)});
 $("copyButton").addEventListener("click",copyTranslation);
 $("historyOpen").addEventListener("click",openHistory);
 $("historyClose").addEventListener("click",closeHistory);
@@ -349,6 +412,12 @@ $("historyModal").addEventListener("click",event=>{if(event.target===$("historyM
 $("clearHistory").addEventListener("click",()=>{state.history=[];try{localStorage.removeItem("duolingua-history")}catch{}renderHistory();setStatus("Konuşma geçmişi temizlendi.")});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeHistory();if((event.metaKey||event.ctrlKey)&&event.key==="Enter")translate()});
 loadHistory();
+if("speechSynthesis" in window){
+  try{
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.addEventListener?.("voiceschanged",()=>window.speechSynthesis.getVoices());
+  }catch{}
+}
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 })();
 </script>
